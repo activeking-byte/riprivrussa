@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ripasso — Rivoluzione Russa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Cinzel:wght@400;500;600&family=Crimson+Pro:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #0a0806;
+  --bg-page:   #0c0a08;
+  --gold:      #c8a84b;
+  --gold-dim:  #6a5820;
+  --gold-pale: #e8d898;
+  --impero:      #9B93C8; --impero-dim:  #6B638E; --impero-pale: #C5BFE0;
+  --industria:   #D4A574; --industria-dim:#8B6B3E; --industria-pale:#E8C8A8;
+  --r1905:       #B89B9A; --r1905-dim:   #7A6160; --r1905-pale:  #D4BFBE;
+  --feb:         #C97D7C; --feb-dim:     #8B4746; --feb-pale:    #E8AFAE;
+  --ott:         #BD8970; --ott-dim:     #7A4E38; --ott-pale:    #DDB8A0;
+  --lenin:       #7BA88D; --lenin-dim:   #4A6B58; --lenin-pale:  #B0D4C0;
+  --stalin:      #8E7FA8; --stalin-dim:  #5A4B6B; --stalin-pale: #BFAFD4;
+  --piani:       #A89876; --piani-dim:   #6B5F44; --piani-pale:  #D4C8A8;
+  --purghe:      #9F6B6A; --purghe-dim:  #6B3E3D; --purghe-pale: #D4A8A7;
+  --text:      #ddd0b4;
+  --text-dim:  #6a5a3e;
+  --text-mid:  #a09070;
+  --border:    #201808;
+  --card-bg:   #0e0c08;
+  --card-bg2:  #110f09;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: #0a0806;
+  color: var(--text);
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 16px;
+  line-height: 1.75;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.03;
+}
+
+/* ── PROGRESS BAR ── */
+#prog-bar {
+  position: fixed; top: 0; left: 0; height: 2px;
+  background: linear-gradient(90deg, var(--gold), var(--feb));
+  width: 0; z-index: 9999; transition: width 0.3s;
+}
+
+/* ── WRAPPER ── */
+.wrapper {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 0 40px 120px;
+  position: relative; z-index: 1;
+}
+
+@media (max-width: 680px) { .wrapper { padding: 0 20px 80px; } }
+
+/* ── PAGE HEADER ── */
+.page-header {
+  padding: 72px 0 52px;
+  border-bottom: 1px solid #1a1208;
+  margin-bottom: 52px;
+}
+.page-eyebrow {
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  letter-spacing: 0.45em;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.page-title {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(24px, 4vw, 38px);
+  font-weight: 400;
+  color: var(--text);
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  margin-bottom: 12px;
+}
+.page-title em { color: var(--gold); font-style: italic; }
+.page-subtitle {
+  font-size: 15px;
+  color: var(--text-dim);
+  font-style: italic;
+  line-height: 1.7;
+}
+.ornament { display: flex; align-items: center; gap: 12px; margin: 20px 0 0; }
+.ornament-line { height: 1px; background: linear-gradient(90deg, var(--gold), transparent); flex: 1; max-width: 130px; opacity: 0.4; }
+.ornament-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); opacity: 0.5; }
+
+/* ── STATS ROW ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 44px;
+}
+.stat-box {
+  background: var(--card-bg);
+  border: 1px solid #1e1408;
+  padding: 18px 16px;
+  text-align: center;
+}
+.stat-num {
+  font-family: 'Cinzel', serif;
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--gold);
+  margin-bottom: 6px;
+  letter-spacing: 0.02em;
+  transition: color 0.4s;
+}
+.stat-num.green { color: var(--lenin); }
+.stat-num.red   { color: var(--purghe); }
+.stat-label { font-size: 11px; color: var(--text-dim); line-height: 1.5; text-transform: uppercase; letter-spacing: 0.06em; font-family: 'Cinzel', serif; }
+
+/* ── FILTER SECTION ── */
+.filter-block { margin-bottom: 32px; }
+.filter-label {
+  font-family: 'Cinzel', serif;
+  font-size: 8.5px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.filter-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.f-btn {
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 5px 13px;
+  border: 1px solid #2a2010;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.f-btn:hover { color: var(--text-mid); border-color: var(--gold-dim); }
+.f-btn.active { color: var(--gold); border-color: var(--gold-dim); background: rgba(200,168,75,0.06); }
+.f-btn.p-active { background: rgba(200,168,75,0.04); }
+
+/* ── MAIN CARD ── */
+.card-wrap { margin-bottom: 28px; }
+
+.flashcard {
+  background: var(--card-bg);
+  border: 1px solid #1e1408;
+  border-top: 3px solid var(--gold-dim);
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.flashcard:hover { border-color: var(--gold-dim); box-shadow: 0 0 40px rgba(200,168,75,0.04); }
+
+/* color accent top border */
+.flashcard.col-impero  { border-top-color: var(--impero-dim); }
+.flashcard.col-industria { border-top-color: var(--industria-dim); }
+.flashcard.col-r1905   { border-top-color: var(--r1905-dim); }
+.flashcard.col-feb     { border-top-color: var(--feb-dim); }
+.flashcard.col-ott     { border-top-color: var(--ott-dim); }
+.flashcard.col-lenin   { border-top-color: var(--lenin-dim); }
+.flashcard.col-stalin  { border-top-color: var(--stalin-dim); }
+.flashcard.col-piani   { border-top-color: var(--piani-dim); }
+.flashcard.col-purghe  { border-top-color: var(--purghe-dim); }
+.flashcard.col-leninismo { border-top-color: var(--ott-dim); }
+
+.card-meta {
+  padding: 18px 28px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.type-pill {
+  font-family: 'Cinzel', serif;
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border: 1px solid;
+}
+.pill-fc    { color: var(--gold);    border-color: var(--gold-dim);    background: rgba(200,168,75,0.08); }
+.pill-tf    { color: var(--ott);     border-color: var(--ott-dim);     background: rgba(189,137,112,0.08); }
+.pill-mc    { color: var(--lenin);   border-color: var(--lenin-dim);   background: rgba(123,168,141,0.08); }
+.pill-open  { color: var(--stalin);  border-color: var(--stalin-dim);  background: rgba(142,127,168,0.08); }
+.period-pill {
+  font-family: 'Cinzel', serif;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  border: 1px solid #1e1408;
+  padding: 3px 10px;
+}
+.diff-pill {
+  font-family: 'Cinzel', serif;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border: 1px solid;
+  margin-left: auto;
+}
+.diff-easy  { color: var(--lenin);  border-color: var(--lenin-dim); }
+.diff-med   { color: var(--gold);   border-color: var(--gold-dim); }
+.diff-hard  { color: var(--purghe); border-color: var(--purghe-dim); }
+
+.card-question {
+  padding: 24px 28px 20px;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--text);
+}
+.tap-hint {
+  padding: 0 28px 24px;
+  font-size: 13px;
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+/* answer reveal */
+.card-answer {
+  border-top: 1px solid #1e1408;
+  padding: 22px 28px 26px;
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  transition: max-height 0.55s cubic-bezier(0.4,0,0.2,1), opacity 0.4s ease 0.1s, padding 0.4s;
+}
+.card-answer.open {
+  max-height: 600px;
+  opacity: 1;
+  padding-top: 22px;
+}
+.answer-eyebrow {
+  font-family: 'Cinzel', serif;
+  font-size: 8px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 12px;
+}
+.answer-text {
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--text-mid);
+  font-family: 'Crimson Pro', Georgia, serif;
+}
+
+/* MC options */
+.mc-options { padding: 0 28px 20px; display: flex; flex-direction: column; gap: 8px; }
+.mc-opt {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 15px;
+  padding: 11px 16px;
+  border: 1px solid #2a2010;
+  background: transparent;
+  color: var(--text-mid);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s;
+  line-height: 1.5;
+}
+.mc-opt:hover { border-color: var(--gold-dim); color: var(--text); background: rgba(200,168,75,0.04); }
+.mc-opt.correct { border-color: var(--lenin-dim); background: rgba(123,168,141,0.12); color: var(--lenin-pale); }
+.mc-opt.wrong   { border-color: var(--purghe-dim); background: rgba(159,107,106,0.12); color: var(--purghe-pale); }
+
+/* TF buttons */
+.tf-row { padding: 0 28px 20px; display: flex; gap: 12px; }
+.tf-btn {
+  flex: 1;
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 13px;
+  border: 1px solid #2a2010;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.tf-btn:hover { border-color: var(--gold-dim); color: var(--text); }
+.tf-btn.correct { border-color: var(--lenin-dim); background: rgba(123,168,141,0.1); color: var(--lenin-pale); }
+.tf-btn.wrong   { border-color: var(--purghe-dim); background: rgba(159,107,106,0.1); color: var(--purghe-pale); }
+
+/* Open textarea */
+.open-wrap { padding: 0 28px 20px; }
+.open-textarea {
+  width: 100%;
+  background: var(--card-bg2);
+  border: 1px solid #2a2010;
+  color: var(--text);
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 15px;
+  padding: 14px 16px;
+  resize: vertical;
+  min-height: 88px;
+  line-height: 1.7;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.open-textarea:focus { border-color: var(--gold-dim); }
+.open-check {
+  margin-top: 10px;
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 9px 18px;
+  border: 1px solid #2a2010;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.open-check:hover { border-color: var(--gold-dim); color: var(--gold); }
+
+/* Self-assess */
+.assess-row {
+  padding: 0 28px 24px;
+  display: flex;
+  gap: 10px;
+  border-top: 1px solid #1e1408;
+  padding-top: 18px;
+}
+.assess-btn {
+  flex: 1;
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 10px;
+  border: 1px solid;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.assess-ok  { color: var(--lenin);  border-color: var(--lenin-dim); }
+.assess-ok:hover  { background: rgba(123,168,141,0.1); }
+.assess-ko  { color: var(--purghe); border-color: var(--purghe-dim); }
+.assess-ko:hover  { background: rgba(159,107,106,0.1); }
+
+/* ── NAVIGATION ── */
+.nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+.nav-btn {
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 10px 22px;
+  border: 1px solid #2a2010;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.nav-btn:hover { border-color: var(--gold-dim); color: var(--gold); }
+.nav-btn.primary { border-color: var(--gold-dim); color: var(--gold); background: rgba(200,168,75,0.05); }
+.nav-btn.primary:hover { background: rgba(200,168,75,0.1); }
+.nav-progress {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  text-align: center;
+  min-width: 70px;
+}
+
+/* ── SESSION END ── */
+.session-end {
+  background: var(--card-bg);
+  border: 1px solid #1e1408;
+  border-top: 3px solid var(--gold-dim);
+  padding: 60px 40px;
+  text-align: center;
+}
+.session-score {
+  font-family: 'Cinzel', serif;
+  font-size: 72px;
+  font-weight: 400;
+  color: var(--gold);
+  letter-spacing: 0.05em;
+  margin: 16px 0;
+  animation: scoreIn 0.7s cubic-bezier(0.2,0,0,1) both;
+}
+@keyframes scoreIn { from { opacity:0; transform: scale(0.7); } to { opacity:1; transform: scale(1); } }
+.session-eyebrow {
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 6px;
+}
+.session-sub { font-size: 14px; color: var(--text-dim); font-style: italic; margin-bottom: 32px; }
+
+/* ── REVEAL ANIMATIONS ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ── CARD FLIP ANIMATION ── */
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.card-wrap.entering { animation: cardIn 0.4s cubic-bezier(0.2,0,0,1) both; }
+
+/* ── SCORE BAR ── */
+.score-bar-wrap { margin: 32px 0 0; }
+.score-bar-bg { height: 2px; background: #1e1408; position: relative; overflow: hidden; }
+.score-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+  width: 0;
+  transition: width 1s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* ── SHUFFLE BTN ── */
+.shuffle-btn {
+  font-family: 'Cinzel', serif;
+  font-size: 8px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  padding: 5px 13px;
+  border: 1px solid #2a2010;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.shuffle-btn:hover { border-color: var(--gold-dim); color: var(--gold); }
+</style>
+</head>
+<body>
+
+<div id="prog-bar"></div>
+
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <div class="page-header reveal">
+    <div class="page-eyebrow">Strumento di ripasso</div>
+    <h1 class="page-title">La <em>Rivoluzione</em> Russa</h1>
+    <p class="page-subtitle">70 domande · Flashcard · Vero/Falso · Scelta multipla · Domande aperte · 3 livelli di difficoltà</p>
+    <div class="ornament">
+      <div class="ornament-line"></div>
+      <div class="ornament-dot"></div>
+      <div class="ornament-line" style="background: linear-gradient(90deg, transparent, var(--gold));"></div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row reveal">
+    <div class="stat-box">
+      <div class="stat-num" id="s-total">0</div>
+      <div class="stat-label">Risposte date</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num green" id="s-corr">0</div>
+      <div class="stat-label">Corrette</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num red" id="s-wrong">0</div>
+      <div class="stat-label">Sbagliate</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="s-left">0</div>
+      <div class="stat-label">Rimaste</div>
+    </div>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filter-block reveal">
+    <div class="filter-label">
+      Tipo di domanda
+      <button class="shuffle-btn" onclick="shuffle()">↺ Mescola</button>
+    </div>
+    <div class="filter-row" id="type-filters">
+      <button class="f-btn active" data-t="all" onclick="setType('all',this)">Tutte (70)</button>
+      <button class="f-btn" data-t="fc"   onclick="setType('fc',this)">Flashcard (28)</button>
+      <button class="f-btn" data-t="tf"   onclick="setType('tf',this)">Vero / Falso (16)</button>
+      <button class="f-btn" data-t="mc"   onclick="setType('mc',this)">Multipla (16)</button>
+      <button class="f-btn" data-t="open" onclick="setType('open',this)">Aperta (10)</button>
+    </div>
+  </div>
+
+  <div class="filter-block reveal">
+    <div class="filter-label">Periodo storico</div>
+    <div class="filter-row" id="period-filters">
+      <button class="f-btn p-active active" data-p="all" onclick="setPeriod('all',this)">Tutti</button>
+      <button class="f-btn p-active" data-p="Impero zarista" onclick="setPeriod('Impero zarista',this)">Impero zarista</button>
+      <button class="f-btn p-active" data-p="Industrializzazione" onclick="setPeriod('Industrializzazione',this)">Industrializzazione</button>
+      <button class="f-btn p-active" data-p="Rivoluzione 1905" onclick="setPeriod('Rivoluzione 1905',this)">Riv. 1905</button>
+      <button class="f-btn p-active" data-p="Rivoluzione febbraio" onclick="setPeriod('Rivoluzione febbraio',this)">Feb. 1917</button>
+      <button class="f-btn p-active" data-p="Rivoluzione ottobre" onclick="setPeriod('Rivoluzione ottobre',this)">Ott. 1917</button>
+      <button class="f-btn p-active" data-p="Era Lenin" onclick="setPeriod('Era Lenin',this)">Era Lenin</button>
+      <button class="f-btn p-active" data-p="Stalin" onclick="setPeriod('Stalin',this)">Stalin</button>
+      <button class="f-btn p-active" data-p="Piani quinquennali" onclick="setPeriod('Piani quinquennali',this)">Piani quinq.</button>
+      <button class="f-btn p-active" data-p="Grandi Purghe" onclick="setPeriod('Grandi Purghe',this)">Grandi Purghe</button>
+    </div>
+  </div>
+
+  <!-- CARD AREA -->
+  <div class="card-wrap reveal" id="card-wrap"></div>
+
+  <!-- NAVIGATION -->
+  <div class="nav-row reveal">
+    <button class="nav-btn" onclick="prev()">← Indietro</button>
+    <div class="nav-progress" id="nav-prog">1 / 0</div>
+    <button class="nav-btn primary" onclick="next()">Avanti →</button>
+  </div>
+
+</div><!-- /wrapper -->
+
+<script>
+const ALL=[
+{t:'fc',p:'Impero zarista',d:'easy',col:'impero',q:'Che cos\'è il potere autocratico degli zar russi?',a:'Un potere personale assoluto, senza il controllo di alcun parlamento. Lo zar si considerava responsabile solo di fronte a Dio. Nessuna istituzione poteva limitarlo o controllarlo.'},
+{t:'fc',p:'Impero zarista',d:'easy',col:'impero',q:'In quale anno fu abolita la servitù della gleba in Russia e con quali conseguenze immediate?',a:'Nel febbraio 1861, dallo zar Alessandro II. I contadini ricevevano la terra in uso permanente (non in proprietà) e dovevano pagare un riscatto in 49 rate annuali. La riforma peggiorò spesso le condizioni dei contadini, favorendo i kulaki.'},
+{t:'fc',p:'Impero zarista',d:'med',col:'impero',q:'Quale percentuale della popolazione russa era di etnia russa alla vigilia della prima guerra mondiale?',a:'I Russi non superavano il 45% della popolazione. Convivevano Finlandesi, Polacchi, Mongoli, Georgiani, Ucraini, Lettoni, Estoni, Armeni, Tartari e decine di altri popoli che chiedevano autonomia e indipendenza.'},
+{t:'fc',p:'Industrializzazione',d:'easy',col:'industria',q:'Che cosa fu la "domenica di sangue" del 22 gennaio 1905?',a:'Una manifestazione pacifica di oltre 100.000 persone diretta verso il Palazzo d\'Inverno. Le truppe zariste aprirono il fuoco: centinaia di morti. L\'evento incrinò definitivamente la fiducia popolare nello zar.'},
+{t:'fc',p:'Industrializzazione',d:'med',col:'industria',q:'Chi era l\'intellighenzia russa e come si divideva?',a:'La classe di intellettuali e piccola borghesia istruita che costituiva l\'opposizione culturale. Si divideva in: occidentalisti (favorevoli a capitalismo e democrazia parlamentare) e slavofili (sostenitori di una via russa originale basata sul mondo contadino — il populismo).'},
+{t:'fc',p:'Industrializzazione',d:'hard',col:'industria',q:'Per quali quattro ragioni fondamentali i marxisti si opponevano al populismo?',a:'1) Valutavano positivamente il capitalismo; 2) miravano a una rivoluzione borghese come base per quella socialista; 3) sostenevano che la rivoluzione dovesse partire dal proletariato, non dai contadini; 4) ritenevano che la coscienza rivoluzionaria, non il terrorismo, fosse il vero mezzo di lotta.'},
+{t:'fc',p:'Industrializzazione',d:'med',col:'industria',q:'Qual è la differenza principale tra bolscevichi e menscevichi?',a:'I bolscevichi (Lenin) volevano un partito ristretto di rivoluzionari professionisti, con obiettivo la rivoluzione socialista immediata. I menscevichi (Martov) volevano un partito di massa aperto alla borghesia, rispettando la lunga fase borghese prevista dal marxismo ortodosso.'},
+{t:'fc',p:'Rivoluzione 1905',d:'easy',col:'r1905',q:'Che cos\'era il Manifesto di ottobre del 1905?',a:'Un documento dello zar Nicola II del 17 ottobre 1905 che prometteva libertà civili e politiche, elezione di un Parlamento (Duma) con suffragio universale maschile e approvazione parlamentare delle leggi. Fu presto svuotato di significato: lo zar sciolse la Duma e riformò la legge elettorale a vantaggio dei conservatori.'},
+{t:'fc',p:'Rivoluzione 1905',d:'med',col:'r1905',q:'Che cos\'era un soviet? Come nacquero i primi nel 1905?',a:'«Soviet» significa consiglio in russo. Nacquero nel 1905 come assemblee di delegati di fabbrica per organizzare e coordinare gli scioperi operai. Privi di riconoscimento giuridico. Soppressi nel 1905, si ricostituirono nel 1917 con la partecipazione anche dei soldati.'},
+{t:'fc',p:'Rivoluzione 1905',d:'hard',col:'r1905',q:'Chi era Stolypin, quale fu la sua riforma agraria e perché non diede i risultati sperati?',a:'Primo ministro 1906-1911. Consentì ai contadini di suddividere le terre comunitarie e acquisire la proprietà individuale, favorendo i kulaki. Non risolse il problema perché la massa dei contadini poveri rimase intatta. Assassinato nel 1911 a Kiev.'},
+{t:'fc',p:'Rivoluzione febbraio',d:'med',col:'feb',q:'Che cosa fu il «dualismo di potere» dopo la Rivoluzione di febbraio 1917?',a:'La coesistenza di due autorità antagoniste: il governo provvisorio (liberali cadetti) e i soviet (operai, contadini, soldati). Si contrapponevano sulla guerra, sulla riforma agraria e sull\'assetto istituzionale.'},
+{t:'fc',p:'Rivoluzione febbraio',d:'hard',col:'feb',q:'Che cos\'era l\'«Ordine n. 1» dei soviet e qual era il suo effetto militare?',a:'Una dichiarazione del soviet di Pietrogrado (28 febbraio 1917): i soldati riconoscevano il soviet come unica autorità, impegnandosi a obbedire agli altri comandi solo se non in conflitto con esso. L\'esercito non si sentiva più obbligato a obbedire al governo provvisorio.'},
+{t:'fc',p:'Rivoluzione febbraio',d:'med',col:'feb',q:'Che ruolo ebbe Rasputin nella crisi della monarchia russa?',a:'Mistico e guaritore, consigliere privato della famiglia imperiale. Acquisì enorme influenza su Nicola II per la presunta capacità di alleviare la malattia dell\'erede Aleksej (emofilia). Simbolo di decadenza della corte, fu assassinato da aristocratici nel dicembre 1916.'},
+{t:'fc',p:'Rivoluzione ottobre',d:'easy',col:'ott',q:'Che cosa prevedevano le «Tesi di aprile» di Lenin?',a:'Tutto il potere ai soviet; pace immediata con la Germania; nazionalizzazione delle terre, delle banche e delle grandi industrie; nessun sostegno al governo provvisorio. Lenin si opponeva all\'attesa di una rivoluzione borghese prima di quella socialista.'},
+{t:'fc',p:'Rivoluzione ottobre',d:'hard',col:'ott',q:'Che cos\'era la CEKA e come operava?',a:'Commissione straordinaria per la lotta contro la controrivoluzione (nov. 1917). Secondo il dirigente Latsis: «La prima domanda da porsi è: a che ceto appartiene l\'imputato?». Non cercava prove di crimini specifici. Eliminava senza processo. Base del Terrore rosso.'},
+{t:'fc',p:'Era Lenin',d:'easy',col:'lenin',q:'Che cos\'era il «comunismo di guerra» (1918-1921)?',a:'Requisizione forzata del grano dai contadini per rifornire le città e l\'esercito. Causò oltre 200 rivolte contadine e un calo drastico della produzione agricola. Pietrogrado perse il 57,5% degli abitanti.'},
+{t:'fc',p:'Era Lenin',d:'med',col:'lenin',q:'Che cos\'era la NEP e perché Lenin la definì una «ritirata»?',a:'Nuova Politica Economica (1921): abolizione delle requisizioni forzate, tassa fissa sulla produzione, commercializzazione del surplus. «Ritirata» perché reintroduceva elementi di mercato e capitalismo, allontanandosi temporaneamente dall\'obiettivo socialista.'},
+{t:'fc',p:'Era Lenin',d:'hard',col:'lenin',q:'Che cosa fu la rivolta di Kronstadt (1921) e come fu repressa?',a:'I marinai della base navale di Kronstadt — ex sostenitori bolscevichi — si ribellarono chiedendo libere elezioni, libertà di stampa, liberazione dei prigionieri politici socialisti. Il generale Tuchacevskij attaccò il 7 marzo 1921; la fortezza capitolò il 18 marzo.'},
+{t:'fc',p:'Era Lenin',d:'med',col:'lenin',q:'Quando fu istituito il primo lager per oppositori politici in Russia?',a:'Nel 1923 il monastero delle isole Solovki (Mar Bianco) divenne il primo campo di «destinazione speciale» per oppositori politici. Fu la Russia bolscevica — non la Germania nazista — a usare per prima i campi di concentramento sistematicamente contro i propri cittadini.'},
+{t:'fc',p:'Era Lenin',d:'med',col:'lenin',q:'Quando nacque l\'URSS e da quali repubbliche era composta inizialmente?',a:'30 dicembre 1922. Russia, Ucraina, Bielorussia e Federazione Transcaucasica. Formalmente una federazione; in realtà governata dal partito comunista russo.'},
+{t:'fc',p:'Stalin',d:'med',col:'stalin',q:'Qual era la differenza tra «rivoluzione permanente» (Trockij) e «socialismo in un solo paese» (Stalin)?',a:'Trockij: la Russia da sola non poteva realizzare il socialismo — occorreva esportare la rivoluzione in Occidente. Stalin: consolidare prima il socialismo nell\'URSS come grande potenza industriale autonoma. Stalin vinse; Trockij fu espulso nel 1927.'},
+{t:'fc',p:'Stalin',d:'hard',col:'stalin',q:'Come riuscì Stalin a battere Trockij nella lotta per la successione a Lenin?',a:'Sfruttò la carica di segretario generale del PCUS (1922) per controllare la burocrazia del partito e costruire una rete di fedeli. Trockij aveva prestigio ma nessuna struttura stabile. Stalin si alleò con Bucharin contro Trockij, poi eliminò Bucharin.'},
+{t:'fc',p:'Piani quinquennali',d:'easy',col:'piani',q:'Quale settore fu privilegiato nel primo piano quinquennale (1928-1932)?',a:'L\'industria pesante: ferro, carbone, acciaio, petrolio, gomma. A spese dei beni di consumo. La produzione industriale crebbe del 40% nel primo piano, del 121% nel secondo. L\'URSS divenne la terza potenza industriale mondiale.'},
+{t:'fc',p:'Piani quinquennali',d:'med',col:'piani',q:'Che cosa fu la collettivizzazione forzata e cosa erano kolchozy e sovchozy?',a:'Confisca delle terre dei contadini, obbligati a entrare in unità collettive. I kolchozy erano cooperative; i sovchozy erano aziende di Stato. Causò la resistenza violenta dei kulaki, il loro sterminio come classe, e la carestia del 1932-33.'},
+{t:'fc',p:'Piani quinquennali',d:'hard',col:'piani',q:'Che cos\'era lo stachanovismo e quale funzione svolgeva?',a:'Propaganda del «lavoro eroico». Dal nome del minatore Stachanov che nel 1935 estrasse 14 volte la quota normale di carbone. Serviva a motivare gli operai a enormi sacrifici con premi e onorificenze — strumento di pressione psicologica per superare i ritmi pianificati.'},
+{t:'fc',p:'Grandi Purghe',d:'med',col:'purghe',q:'Quanti membri del Comitato centrale furono eliminati tra il 1934 e il 1939?',a:'110 su 139. Anche 1.108 dei 1.966 delegati al XVII Congresso. Tra i fucilati: 3 dei 5 marescialli, 60 dei 67 comandanti di corpo d\'armata, 133 dei 199 comandanti di divisione. Bucharin fucilato nel 1938.'},
+{t:'fc',p:'Grandi Purghe',d:'hard',col:'purghe',q:'Quali caratteristiche definiscono lo Stato totalitario sovietico di Stalin?',a:'Partito unico; statalizzazione totale dell\'economia; monopolio dell\'attività sindacale e politica; monopolio della cultura e dei media; culto della personalità; terrore sistematico (arresti, gulag, esecuzioni) contro qualsiasi dissenso reale o potenziale.'},
+{t:'fc',p:'Grandi Purghe',d:'hard',col:'purghe',q:'Che cosa furono i «Protocolli dei savi anziani di Sion» e quale impatto ebbero?',a:'Un falso redatto da intellettuali reazionari russi nel 1902-03, che descriveva un presunto piano ebraico per la conquista del potere mondiale. Usato dai bianchi per giustificare i pogrom (50.000-200.000 ebrei uccisi nella guerra civile). Si diffuse in Europa influenzando Hitler. Il Times lo smascherò nel 1921, ma il mito continuò.'},
+{t:'tf',p:'Impero zarista',d:'easy',col:'impero',q:'I Russi etnici costituivano la maggioranza assoluta (oltre il 60%) della popolazione dell\'Impero zarista.',correct:false,a:'Falso. I Russi non superavano il 45% della popolazione. L\'Impero era composto da decine di popoli: Finlandesi, Polacchi, Ucraini, Georgiani, Mongoli, Lettoni e molti altri.'},
+{t:'tf',p:'Impero zarista',d:'easy',col:'impero',q:'La riforma agraria del 1861 stabilì che i contadini liberati diventassero immediatamente proprietari delle terre.',correct:false,a:'Falso. I contadini ricevevano la terra in uso permanente, non in proprietà. Dovevano pagare un riscatto in 49 rate annuali. Molti non riuscivano a pagarle, peggiorando la propria condizione.'},
+{t:'tf',p:'Industrializzazione',d:'med',col:'industria',q:'La crescita industriale russa tra il 1885 e il 1898 fu principalmente trainata dall\'iniziativa imprenditoriale della borghesia russa.',correct:false,a:'Falso. Fu un\'iniziativa dello Stato, prevalentemente affidata a stranieri (capitali e tecnici francesi, tedeschi, britannici), non espressione di una borghesia imprenditoriale interna.'},
+{t:'tf',p:'Rivoluzione 1905',d:'easy',col:'r1905',q:'La Rivoluzione di febbraio 1917 fu organizzata e guidata dai bolscevichi di Lenin.',correct:false,a:'Falso. Fu sostanzialmente spontanea. Lenin si trovava in esilio a Zurigo. Partì dalle operaie dei tessili di Pietrogrado e dilagò quando i soldati si rifiutarono di sparare sulla folla.'},
+{t:'tf',p:'Rivoluzione febbraio',d:'med',col:'feb',q:'Dopo la Rivoluzione di febbraio 1917, la Russia rimase una monarchia con poteri limitati.',correct:false,a:'Falso. Nicola II abdicò il 2 marzo 1917 e il fratello Michele rinunciò al trono. La Russia divenne una repubblica. Fine della dinastia Romanov dopo oltre 300 anni.'},
+{t:'tf',p:'Rivoluzione febbraio',d:'hard',col:'feb',q:'Il «difensivismo rivoluzionario» dei soviet prevedeva la prosecuzione della guerra offensiva per onorare gli accordi con gli Alleati.',correct:false,a:'Falso. Prevedeva una guerra SOLO difensiva, «senza annessioni né indennità», in contrasto con la posizione del governo provvisorio favorevole alla guerra offensiva.'},
+{t:'tf',p:'Rivoluzione ottobre',d:'easy',col:'ott',q:'Nelle elezioni per l\'Assemblea costituente (nov. 1917), i bolscevichi ottennero la maggioranza assoluta.',correct:false,a:'Falso. I bolscevichi ottennero solo il 24%. La maggioranza (52%) andò ai socialisti rivoluzionari moderati. Lenin sciolse l\'assemblea dopo la prima seduta.'},
+{t:'tf',p:'Rivoluzione ottobre',d:'med',col:'ott',q:'L\'assalto al Palazzo d\'Inverno del 25-26 ottobre 1917 fu un\'operazione militare di grande portata con migliaia di caduti.',correct:false,a:'Falso. Fu un\'operazione militarmente modesta, quasi senza resistenza. Un colpo di Stato sostanzialmente incruento, con circa 1.300 tra morti e feriti in tutta la città.'},
+{t:'tf',p:'Era Lenin',d:'med',col:'lenin',q:'La Terza Internazionale (Comintern) fu fondata a Mosca nel marzo 1919.',correct:true,a:'Vero. Il 4 marzo 1919 nacque il Comintern, con soli 50 delegati (di cui non più di 19 rappresentavano ufficialmente il proprio paese). Lenin impose 21 rigide condizioni per aderirvi.'},
+{t:'tf',p:'Era Lenin',d:'hard',col:'lenin',q:'I campi di concentramento sistematici per i propri cittadini furono introdotti per la prima volta in Europa dalla Germania nazista negli anni Trenta.',correct:false,a:'Falso. Furono introdotti dalla Russia bolscevica. Il monastero delle Solovki (1923) fu il primo campo di «destinazione speciale» per oppositori politici sul territorio nazionale.'},
+{t:'tf',p:'Era Lenin',d:'med',col:'lenin',q:'Stalin fu nominato segretario generale del PCUS nell\'aprile 1922.',correct:true,a:'Vero. Questa carica gli permise di costruire il suo potere nominando fedeli in tutto il partito e la burocrazia sovietica.'},
+{t:'tf',p:'Stalin',d:'easy',col:'stalin',q:'Lenin, prima di morire, espresse piena fiducia in Stalin come suo successore.',correct:false,a:'Falso. Nel suo «testamento» Lenin definì Stalin «troppo brusco» e propose di trovare un successore «più tollerante». Propose persino di rimuoverlo dalla carica di segretario generale.'},
+{t:'tf',p:'Piani quinquennali',d:'easy',col:'piani',q:'Durante la collettivizzazione forzata, i kulaki furono considerati eroi della produzione agricola.',correct:false,a:'Falso. Stalin nel 1929 proclamò la necessità di «eliminare i kulaki come classe». Furono deportati in Siberia o fucilati come «nemici del popolo».'},
+{t:'tf',p:'Piani quinquennali',d:'hard',col:'piani',q:'La grande carestia del 1932-33 (Holodomor) fu causata principalmente da siccità e fattori naturali.',correct:false,a:'Falso. Gli storici concordano che fu «provocata da fattori politici piuttosto che naturali» (Boffa). Le requisizioni svuotarono i granai; le frontiere delle regioni colpite furono chiuse per impedire la fuga.'},
+{t:'tf',p:'Grandi Purghe',d:'med',col:'purghe',q:'Le Grandi Purghe staliniane decimarono l\'alto comando dell\'Armata Rossa.',correct:true,a:'Vero. Tra il 1937-38: 3 dei 5 marescialli fucilati, 60 dei 67 comandanti di corpo d\'armata, 133 dei 199 comandanti di divisione, i 10 primi ammiragli. L\'esercito ne fu gravemente indebolito.'},
+{t:'tf',p:'Grandi Purghe',d:'hard',col:'purghe',q:'Secondo Lenin in «Stato e rivoluzione», con il raggiungimento del comunismo lo Stato si sarebbe estinto automaticamente.',correct:true,a:'Vero. Lenin riprese da Marx e Engels il concetto dell\'«estinzione dello Stato». Abolita la proprietà privata e scomparsa la divisione in classi, lo Stato non avrebbe più avuto ragione di esistere.'},
+{t:'mc',p:'Rivoluzione 1905',d:'easy',col:'r1905',q:'L\'ammutinamento dei marinai dell\'incrociatore Potëmkin del 1905 avvenne nel porto di:',opts:['San Pietroburgo','Riga','Odessa','Sebastopoli'],correct:2,a:'Odessa, sul Mar Nero. I marinai issarono una bandiera rossa e appoggiarono una rivolta popolare nel giugno 1905.'},
+{t:'mc',p:'Industrializzazione',d:'med',col:'industria',q:'In quale anno fu fondato il POSDR e in quale anno si divise in bolscevichi e menscevichi?',opts:['Fondato 1895, diviso 1900','Fondato 1898, diviso 1903','Fondato 1900, diviso 1905','Fondato 1905, diviso 1912'],correct:1,a:'Fondato nel 1898. Diviso al congresso del 1903 in bolscevichi (Lenin) e menscevichi (Martov). La separazione definitiva avvenne nel 1912.'},
+{t:'mc',p:'Rivoluzione febbraio',d:'easy',col:'feb',q:'Chi fu il leader del governo provvisorio russo fino alla Rivoluzione d\'ottobre?',opts:['Lenin','Trockij','Kerenskij','Kornilov'],correct:2,a:'Aleksandr Kerenskij, socialista rivoluzionario moderato, primo ministro dopo le dimissioni di Lvov. Fuggì dopo il colpo di Stato bolscevico.'},
+{t:'mc',p:'Rivoluzione ottobre',d:'easy',col:'ott',q:'Con quale decreto i bolscevichi abolirono la proprietà privata della terra?',opts:['Decreto sulla pace','Decreto sulla terra','Manifesto di ottobre','Tesi di aprile'],correct:1,a:'Il «decreto sulla terra» del 26 ottobre (8 novembre) 1917. Le terre furono messe a disposizione dei contadini che le coltivavano col proprio lavoro.'},
+{t:'mc',p:'Rivoluzione ottobre',d:'hard',col:'ott',q:'Quale percentuale di voti ottennero i bolscevichi nelle elezioni per l\'Assemblea costituente (nov. 1917)?',opts:['52%','38%','24%','14%'],correct:2,a:'Solo il 24%. La maggioranza (52%) andò ai socialisti rivoluzionari moderati. Lenin sciolse l\'assemblea dopo la prima seduta.'},
+{t:'mc',p:'Era Lenin',d:'med',col:'lenin',q:'La rivolta contadina di Tambov (1920-21) fu repressa con quali metodi?',opts:['Solo arresti e processi regolari','Gas tossici, ostaggi fucilati e campi di concentramento','Riforma agraria immediata','Trattative con i capi ribelli'],correct:1,a:'Il generale Tuchacevskij fu autorizzato a usare gas tossici, esecuzione di ostaggi e campi di concentramento — per la prima volta su territorio nazionale contro cittadini russi.'},
+{t:'mc',p:'Era Lenin',d:'hard',col:'lenin',q:'Qual era la razione giornaliera di pane a Pietrogrado nel comunismo di guerra (inverno 1917-18)?',opts:['600 grammi','400 grammi','200 grammi','50 grammi'],correct:2,a:'Al massimo 200 grammi di pane al giorno, circa 395 calorie giornaliere totali. A Mosca: 120 grammi di pane e 396 calorie.'},
+{t:'mc',p:'Era Lenin',d:'med',col:'lenin',q:'Quanti delegati rappresentavano ufficialmente il proprio paese al Comintern del 1919?',opts:['Tutti i 50 delegati','Non più di 19 su 50','100 delegati ufficiali','Tutti i partiti europei'],correct:1,a:'Non più di 19 dei 50 delegati presenti. Mancavano delegati di Italia, Francia, Belgio, Inghilterra e Spagna.'},
+{t:'mc',p:'Stalin',d:'med',col:'stalin',q:'Quale carica permise a Stalin di costruire il suo potere dopo la morte di Lenin?',opts:['Commissario degli Affari Interni','Presidente del Consiglio dei Commissari','Segretario generale del Partito Comunista','Comandante supremo dell\'Armata Rossa'],correct:2,a:'Segretario generale del PCUS (aprile 1922). Gli permetteva di controllare le nomine in tutto il partito e la burocrazia sovietica.'},
+{t:'mc',p:'Stalin',d:'hard',col:'stalin',q:'Bucharin fu accusato di quale «deviazione» e fucilato in quale anno?',opts:['Trockijsmo, 1935','Menscevismo, 1936','Deviazionismo di destra, 1938','Nazionalismo borghese, 1940'],correct:2,a:'«Deviazionismo di destra» per aver difeso l\'alleanza con i contadini contro la collettivizzazione. Processato e fucilato nel 1938 durante i Grandi Processi di Mosca.'},
+{t:'mc',p:'Piani quinquennali',d:'easy',col:'piani',q:'Di quanto crebbe la produzione industriale nel primo piano quinquennale (1928-1932)?',opts:['20%','40%','80%','150%'],correct:1,a:'Del 40%. Il secondo piano (1933-1937) fu ancora più spettacolare: +121%. In meno di un decennio l\'URSS divenne la terza potenza industriale mondiale.'},
+{t:'mc',p:'Piani quinquennali',d:'hard',col:'piani',q:'Quale fu la principale fonte di finanziamento dell\'industrializzazione forzata staliniana?',opts:['Prestiti internazionali','Compressione dei consumi interni e requisizioni agricole','Privatizzazioni','Royalties petrolifere'],correct:1,a:'La compressione forzata dei consumi: razionamento, salari reali bassi, ritmi intensissimi. Anche le esportazioni forzate di grano — persino durante la carestia — fornivano valuta per acquistare macchinari.'},
+{t:'mc',p:'Grandi Purghe',d:'med',col:'purghe',q:'Quanti dei 5 marescialli dell\'Armata Rossa furono fucilati nelle purghe?',opts:['Nessuno','1','3','Tutti e 5'],correct:2,a:'3 dei 5 marescialli. Insieme a loro: 60 dei 67 comandanti di corpo d\'armata, 133 dei 199 comandanti di divisione, i 10 primi ammiragli.'},
+{t:'mc',p:'Leninismo',d:'hard',col:'ott',q:'Secondo Lenin in «Stato e rivoluzione», a cosa serve lo Stato in una società capitalista?',opts:['A garantire il benessere di tutti','A coordinare la produzione economica','A mantenere subordinate le classi antagoniste nell\'interesse della borghesia','A proteggere la nazione dai nemici'],correct:2,a:'È un apparato di coercizione di cui la borghesia si serve per tenere subordinate le classi antagoniste. L\'esistenza stessa dello Stato è il segnale della divisione in classi e della lotta di classe.'},
+{t:'mc',p:'Era Lenin',d:'hard',col:'lenin',q:'Con quale trattato la Russia firmò la pace con la Germania nel 1918?',opts:['Trattato di Riga','Trattato di Brest-Litovsk','Armistizio di novembre','Trattato di Versailles'],correct:1,a:'Trattato di Brest-Litovsk, 3 marzo 1918. La Russia cedeva Ucraina, Paesi Baltici, Finlandia e parte della Bielorussia. Lenin lo firmò per ottenere la pace e consolidare il regime.'},
+{t:'mc',p:'Rivoluzione febbraio',d:'hard',col:'feb',q:'L\'offensiva militare russa del giugno 1917 quante vittime causò?',opts:['50.000','100.000','400.000','1 milione'],correct:2,a:'Quasi 400.000 caduti. Dopo successi iniziali, la disfatta dissolse la disciplina militare. Tra marzo e ottobre 1917 almeno un milione di soldati disertò.'},
+{t:'open',p:'Leninismo',d:'hard',col:'ott',q:'Spiega la differenza tra «leninismo» e «marxismo ortodosso». Perché le Tesi di aprile erano rivoluzionarie persino per i marxisti?',a:'Marx prevedeva la rivoluzione socialista in paesi industrialmente avanzati, dove il proletariato fosse maggioritario. Lenin capovolgeva questo schema: la Russia, «anello debole» del capitalismo mondiale, poteva essere il primo paese a fare la rivoluzione. Teorizzava un partito di professionisti rivoluzionari come guida, mentre Marx pensava alla rivoluzione come iniziativa spontanea del proletariato divenuto maggioritario. Il «marxismo-leninismo» era una profonda correzione — non uno sviluppo fedele — del pensiero di Marx.'},
+{t:'open',p:'Rivoluzione ottobre',d:'hard',col:'ott',q:'Perché la Rivoluzione d\'ottobre viene definita «colpo di Stato» più che rivoluzione di massa?',a:'Fu organizzata da un gruppo ristretto (le Guardie rosse di Trockij) nella notte tra il 25 e 26 ottobre. Non vi era una maggioranza popolare: nelle elezioni successive i bolscevichi ottennero solo il 24%. I menscevichi e i socialisti rivoluzionari abbandonarono il Congresso dei soviet per protesta, lasciando i bolscevichi come unica forza presente, che ne ottennero la ratifica. Un\'azione minoritaria fu così presentata come volontà delle masse.'},
+{t:'open',p:'Era Lenin',d:'hard',col:'lenin',q:'Perché le carestie del 1921-22 e del 1932-33 si distinguono da carestie storiche precedenti? Qual è il giudizio degli storici?',a:'Entrambe causate principalmente da fattori politici, non naturali. Nel 1921-22, il comunismo di guerra aveva svuotato i granai. Nel 1932-33 (Holodomor), la collettivizzazione forzata privò i contadini del grano necessario; le frontiere delle regioni colpite furono chiuse. Lo storico Boffa la definisce «provocata da fattori politici». Molti storici, soprattutto ucraini, la definiscono un genocidio.'},
+{t:'open',p:'Stalin',d:'hard',col:'stalin',q:'Perché le Grandi Purghe decimarono proprio i vecchi bolscevichi e i quadri militari?',a:'Proprio perché avevano un\'identità rivoluzionaria indipendente: ricordavano Lenin, conoscevano le discussioni interne, potevano contestare la linea. Stalin aveva bisogno di un apparato completamente obbediente. I vecchi bolscevichi erano potenziali centri di opposizione; i nuovi funzionari formati dallo stalinismo non avevano questo bagaglio critico. Le confessioni estorte con la tortura servivano anche a legittimare le purghe come necessità difensiva.'},
+{t:'open',p:'Piani quinquennali',d:'hard',col:'piani',q:'Quali furono risultati produttivi e costi umani dell\'industrializzazione staliniana degli anni Trenta?',a:'Risultati: +40% produzione nel primo piano, +121% nel secondo; l\'URSS divenne la terza potenza industriale mondiale. Costi: consumi compressi al minimo; operai sottoposti a ritmi durissimi; collettivizzazione causò la carestia del 1932-33 con milioni di morti; complessivamente circa 3 milioni di vittime dello stalinismo.'},
+{t:'open',p:'Rivoluzione febbraio',d:'med',col:'feb',q:'Descrivi il meccanismo che portò alla Rivoluzione di febbraio 1917: quali forze sociali erano coinvolte e perché l\'esercito non represse la rivolta?',a:'Il 23 febbraio partirono le operaie dei tessili di Pietrogrado, cui si aggiunsero i 30.000 operai Putilov. Sciopero generale il 24-25. L\'esercito — composto da contadini coscritti esausti dalla guerra e dalla fame — si rifiutò di sparare sulla folla e si unì ai dimostranti. I ferrovieri impedirono allo zar di ricevere rinforzi. Fu una rivoluzione spontanea, non pianificata da alcun partito.'},
+{t:'open',p:'Industrializzazione',d:'med',col:'industria',q:'Confronta occidentalisti e slavofili riguardo allo sviluppo della Russia. Quale corrente influenzò maggiormente i bolscevichi?',a:'Occidentalisti: adottare capitalismo e democrazia sul modello europeo. Slavofili/populisti: via originale basata sulle comunità contadine, evitando i mali del capitalismo. I bolscevichi erano vicini agli occidentalisti nel valutare positivamente l\'industrializzazione capitalista come fase necessaria, ma il loro obiettivo finale non era la democrazia liberale, bensì la dittatura del proletariato e il socialismo.'},
+{t:'open',p:'Era Lenin',d:'hard',col:'lenin',q:'Quali caratteristiche ideologiche ebbe il Comintern e perché causò divisioni nel movimento socialista europeo?',a:'Il Comintern (1919) imponeva 21 rigide condizioni: accettazione della rivoluzione come obiettivo immediato, struttura leninista del partito, subordinazione a Mosca, rottura con le correnti riformiste. Causò fratture nei partiti socialisti europei: i comunisti (pro-Mosca) si separarono dai socialisti (rivoluzione a lungo termine) e dai socialdemocratici (rinuncia alla rivoluzione). La triplice divisione indebolì il movimento operaio di fronte all\'ascesa del fascismo.'},
+{t:'open',p:'Grandi Purghe',d:'med',col:'purghe',q:'Che cos\'era il Gulag e come si inserisce nella storia del sistema concentrazionario sovietico?',a:'Il Gulag (Amministrazione principale dei campi) era la rete di campi di lavoro forzato dell\'URSS. Le radici risalgono ai primi lager bolscevichi del 1918 e al monastero delle Solovki (1923). Sotto Stalin si espanse enormemente: milioni di prigionieri lavoravano in condizioni disumane costruendo canali, ferrovie, miniere in regioni remote.'},
+{t:'open',p:'Rivoluzione ottobre',d:'hard',col:'ott',q:'Analizza il concetto di «dittatura del proletariato» in Lenin: in che senso è una «democrazia» e in che senso non lo è?',a:'Per Lenin è «democrazia» perché — per la prima volta nella storia — uno Stato agisce per tutelare i lavoratori, cioè la maggioranza. Non è democrazia liberale perché esclude dalla partecipazione politica i «nemici di classe»: borghesi, kulaki, oppositori. In pratica divenne la dittatura del partito bolscevico, autoproclamato «avanguardia del proletariato»: chiunque dissentisse era considerato controrivoluzionario e represso.'}
+];
+
+const COL_MAP = {
+  'Impero zarista':'impero','Industrializzazione':'industria','Rivoluzione 1905':'r1905',
+  'Rivoluzione febbraio':'feb','Rivoluzione ottobre':'ott','Era Lenin':'lenin',
+  'Stalin':'stalin','Piani quinquennali':'piani','Grandi Purghe':'purghe','Leninismo':'ott'
+};
+const DIFF_LAB = {easy:'Facile',med:'Media',hard:'Difficile'};
+const TYPE_LAB = {fc:'Flashcard',tf:'Vero / Falso',mc:'Scelta multipla',open:'Domanda aperta'};
+const TYPE_PILL = {fc:'pill-fc',tf:'pill-tf',mc:'pill-mc',open:'pill-open'};
+
+let deck=[],cur=0,revealed=false,answered=false,score={c:0,w:0};
+let fType='all',fPeriod='all';
+
+function getFiltered(){
+  return ALL.filter(x=>{
+    const tOk = fType==='all'||x.t===fType;
+    const pOk = fPeriod==='all'||x.p===fPeriod;
+    return tOk&&pOk;
+  });
+}
+
+function shuffle(){
+  deck=getFiltered();
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+  cur=0;revealed=false;answered=false;score={c:0,w:0};
+  updateStats();render();
+}
+
+function setType(t,btn){
+  fType=t;
+  document.querySelectorAll('#type-filters .f-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  shuffle();
+}
+function setPeriod(p,btn){
+  fPeriod=p;
+  document.querySelectorAll('#period-filters .f-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  shuffle();
+}
+
+function updateStats(){
+  document.getElementById('s-total').textContent=score.c+score.w;
+  document.getElementById('s-corr').textContent=score.c;
+  document.getElementById('s-wrong').textContent=score.w;
+  document.getElementById('s-left').textContent=Math.max(0,deck.length-cur);
+  const bar=document.getElementById('prog-bar');
+  if(deck.length>0) bar.style.width=(cur/deck.length*100)+'%';
+}
+
+function colClass(q){ return 'col-'+(q.col||COL_MAP[q.p]||'ott'); }
+
+function render(){
+  const wrap=document.getElementById('card-wrap');
+  const prog=document.getElementById('nav-prog');
+  if(cur>=deck.length){
+    prog.textContent='Fine!';
+    const tot=score.c+score.w;
+    const pct=tot>0?Math.round(score.c/tot*100):0;
+    wrap.innerHTML=`
+      <div class="session-end">
+        <div class="session-eyebrow">Sessione completata</div>
+        <div class="session-score">${pct}%</div>
+        <p class="session-sub">${score.c} corrette &middot; ${score.w} sbagliate su ${tot} risposte date</p>
+        <div class="score-bar-wrap">
+          <div class="score-bar-bg"><div class="score-bar-fill" id="end-bar"></div></div>
+        </div>
+        <div style="margin-top:32px">
+          <button class="nav-btn primary" onclick="shuffle()">↺ Ricomincia</button>
+        </div>
+      </div>`;
+    setTimeout(()=>{const b=document.getElementById('end-bar');if(b)b.style.width=pct+'%';},100);
+    return;
+  }
+  prog.textContent=(cur+1)+' / '+deck.length;
+  const q=deck[cur];
+  const col=colClass(q);
+
+  let inner='';
+  // meta
+  inner+=`<div class="card-meta">
+    <span class="type-pill ${TYPE_PILL[q.t]}">${TYPE_LAB[q.t]}</span>
+    <span class="period-pill">${q.p}</span>
+    <span class="diff-pill diff-${q.d}">${DIFF_LAB[q.d]}</span>
+  </div>`;
+  // question
+  inner+=`<div class="card-question">${q.q}</div>`;
+
+  // interactive part
+  if(q.t==='mc'&&!answered){
+    inner+=`<div class="mc-options">${q.opts.map((o,i)=>`<button class="mc-opt" id="opt${i}" onclick="answerMC(${i})">${o}</button>`).join('')}</div>`;
+  } else if(q.t==='tf'&&!answered){
+    inner+=`<div class="tf-row"><button class="tf-btn" id="tf-v" onclick="answerTF(true)">Vero</button><button class="tf-btn" id="tf-f" onclick="answerTF(false)">Falso</button></div>`;
+  } else if(q.t==='fc'&&!revealed){
+    inner+=`<div class="tap-hint">→ Tocca la card per rivelare la risposta</div>`;
+  } else if(q.t==='open'&&!revealed){
+    inner+=`<div class="open-wrap"><textarea class="open-textarea" id="open-ans" placeholder="Scrivi qui la tua risposta…"></textarea><br><button class="open-check" onclick="revealOpen()">Confronta con il modello →</button></div>`;
+  }
+
+  // answer
+  const ansOpen = revealed || (q.t!=='fc'&&q.t!=='open'&&answered);
+  inner+=`<div class="card-answer${ansOpen?' open':''}" id="ans-box">
+    <div class="answer-eyebrow">Risposta</div>
+    <div class="answer-text">${q.a}</div>
+  </div>`;
+
+  // assessing buttons for fc and open
+  const showAssess = revealed&&(q.t==='fc'||q.t==='open');
+
+  let html=`<div class="flashcard ${col}" id="main-card" ${q.t==='fc'?'onclick="revealFC()"':''}>${inner}`;
+  if(showAssess){
+    html+=`<div class="assess-row">
+      <button class="assess-btn assess-ok" onclick="markFC(true)">Sapevo ✓</button>
+      <button class="assess-btn assess-ko" onclick="markFC(false)">Non sapevo ✗</button>
+    </div>`;
+  }
+  html+=`</div>`;
+  wrap.innerHTML=html;
+  wrap.classList.remove('entering');
+  void wrap.offsetWidth;
+  wrap.classList.add('entering');
+}
+
+function revealFC(){
+  if(answered||revealed)return;
+  revealed=true;
+  const box=document.getElementById('ans-box');
+  if(box) box.classList.add('open');
+  const hint=document.querySelector('.tap-hint');
+  if(hint) hint.style.display='none';
+  const card=document.getElementById('main-card');
+  if(card) card.onclick=null;
+  // add assess row
+  const assess=document.createElement('div');
+  assess.className='assess-row';
+  assess.innerHTML=`<button class="assess-btn assess-ok" onclick="markFC(true)">Sapevo ✓</button>
+    <button class="assess-btn assess-ko" onclick="markFC(false)">Non sapevo ✗</button>`;
+  card.appendChild(assess);
+}
+
+function revealOpen(){
+  revealed=true;
+  const box=document.getElementById('ans-box');
+  if(box) box.classList.add('open');
+  const card=document.getElementById('main-card');
+  const ow=document.querySelector('.open-wrap');
+  if(ow) ow.style.display='none';
+  if(card&&!card.querySelector('.assess-row')){
+    const assess=document.createElement('div');
+    assess.className='assess-row';
+    assess.innerHTML=`<button class="assess-btn assess-ok" onclick="markFC(true)">Soddisfacente ✓</button>
+      <button class="assess-btn assess-ko" onclick="markFC(false)">Da rivedere ✗</button>`;
+    card.appendChild(assess);
+  }
+}
+
+function markFC(ok){
+  if(ok)score.c++;else score.w++;
+  updateStats();next();
+}
+
+function answerMC(idx){
+  if(answered)return;
+  answered=true;
+  const q=deck[cur];
+  for(let i=0;i<q.opts.length;i++){
+    const el=document.getElementById('opt'+i);
+    if(!el)continue;
+    if(i===q.correct)el.classList.add('correct');
+    else if(i===idx&&idx!==q.correct)el.classList.add('wrong');
+  }
+  if(idx===q.correct)score.c++;else score.w++;
+  updateStats();
+  const box=document.getElementById('ans-box');
+  if(box) box.classList.add('open');
+}
+
+function answerTF(val){
+  if(answered)return;
+  answered=true;
+  const q=deck[cur];
+  const right=q.correct;
+  const vEl=document.getElementById('tf-v');
+  const fEl=document.getElementById('tf-f');
+  if(right===true){vEl.classList.add('correct');if(!val)fEl.classList.add('wrong');}
+  else{fEl.classList.add('correct');if(val)vEl.classList.add('wrong');}
+  if(val===right)score.c++;else score.w++;
+  updateStats();
+  const box=document.getElementById('ans-box');
+  if(box) box.classList.add('open');
+}
+
+function next(){if(cur<deck.length){cur++;revealed=false;answered=false;render();}}
+function prev(){if(cur>0){cur--;revealed=false;answered=false;render();}}
+
+// reveal on scroll
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});
+},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// download self
+function downloadSelf(){
+  const html=document.documentElement.outerHTML;
+  const blob=new Blob([html],{type:'text/html'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='ripasso_rivoluzione_russa.html';
+  a.click();
+}
+
+shuffle();
+</script>
+</body>
+</html>
